@@ -55,6 +55,13 @@ class TestRender:
         assert "Extracted to" not in rendered
         assert "``" not in rendered
 
+    def test_footer_links_back_to_the_action(self):
+        for stats in (_compress_stats(), _compress_stats(success=False)):
+            rendered = summary.render(stats)
+            assert rendered.rstrip().endswith(
+                "[compress-decompress](https://github.com/somaz94/compress-decompress)</sub>"
+            )
+
     def test_decompress_summary(self):
         stats = OperationStats(
             command="decompress",
