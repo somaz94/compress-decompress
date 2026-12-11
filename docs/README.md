@@ -171,8 +171,7 @@ Solutions to common problems and debugging strategies.
 ### Documentation Not Helpful?
 
 1. **Search existing issues**: [GitHub Issues](https://github.com/somaz94/compress-decompress/issues)
-2. **Ask a question**: [GitHub Discussions](https://github.com/somaz94/compress-decompress/discussions)
-3. **Report a bug**: [Create an issue](https://github.com/somaz94/compress-decompress/issues/new)
+2. **Ask a question or report a bug**: [Create an issue](https://github.com/somaz94/compress-decompress/issues/new)
 
 <br/>
 
