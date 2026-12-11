@@ -35,7 +35,7 @@ tests/
   test_stats.py
   test_summary.py
   test_masking.py
-Dockerfile                   # Single stage on purpose (python:3.14-slim)
+Dockerfile                   # Single stage on purpose (Python slim base)
 action.yml                   # GitHub Action definition (18 inputs, 7 outputs)
 cliff.toml                   # git-cliff config for release notes
 .coveragerc                  # Coverage configuration
@@ -104,20 +104,21 @@ tag push v* → Create release
 ```
 unit-tests (py3.13 + py3.14) ─┐
             ├→ ci-result
-integration jobs (uses: ./, runs the PUBLISHED image) ─┤
-test-image-from-source (builds the Dockerfile, runs the BRANCH code) ─┘
+integration jobs (uses: ./.action, builds the Dockerfile) ─┤
+test-image-from-source (docker run on the built image) ─┘
 ```
 
-Note: `uses: ./` resolves `action.yml`, which pins a published image — the
-integration jobs therefore test the released action, not the branch.
-`test-image-from-source` is the job that exercises the code under review.
+Note: integration tests run this commit's code through `uses: ./.action`, a HEAD export
+whose image is switched to the Dockerfile, because `uses: ./` would run the image pinned in `action.yml`.
+`.action/` sits inside the workspace, so the jobs that archive `${{ github.workspace }}` expect it in their archives.
+`test-image-from-source` runs the image directly to assert error text, logs and the raw output file.
 
 ## Conventions
 
 - **Commits**: Conventional Commits (`feat:`, `fix:`, `docs:`, `refactor:`, `test:`, `ci:`, `chore:`)
 - **Branches**: `main` (production), `test` (integration tests)
 - **Secrets**: `PAT_TOKEN` (cross-repo ops), `GITHUB_TOKEN` (changelog, releases)
-- **Docker**: Single-stage build (pure stdlib, nothing to isolate), python:3.14-slim base
+- **Docker**: Single-stage build (pure stdlib, nothing to isolate), Python slim base (tag in `Dockerfile`)
 - **Comments**: English only
 - **Testing**: pytest with conftest.py fixtures, .coveragerc for config
 - **Release**: `git switch` (not `git checkout`), git-cliff for RELEASE.md

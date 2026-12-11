@@ -80,6 +80,16 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v7
 
+      - name: Stage the action from this commit
+        # ./ runs the image pinned in action.yml, not this commit's code.
+        run: |
+          set -euo pipefail
+          mkdir .action
+          git archive HEAD | tar -x -C .action
+          sed -i -E "s|^(\s*image:\s*)docker://.*|\1'Dockerfile'|" .action/action.yml
+          grep -qE "^\s*image: 'Dockerfile'$" .action/action.yml
+          echo '/.action/' >> .git/info/exclude
+
       - name: Create Test Files and Directories
         run: |
           mkdir -p test2 test3 custom_output
@@ -93,7 +103,7 @@ jobs:
 
       - name: Test Compression
         id: compress
-        uses: ./
+        uses: ./.action
         with:
           command: 'compress'
           source: './${{ matrix.source }}'
@@ -122,7 +132,7 @@ jobs:
           if-no-files-found: error
 
       - name: Test Decompression
-        uses: ./
+        uses: ./.action
         with:
           command: 'decompress'
           source: ${{ steps.set-path.outputs.source_path }}
@@ -193,9 +203,19 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v7
 
+      - name: Stage the action from this commit
+        # ./ runs the image pinned in action.yml, not this commit's code.
+        run: |
+          set -euo pipefail
+          mkdir .action
+          git archive HEAD | tar -x -C .action
+          sed -i -E "s|^(\s*image:\s*)docker://.*|\1'Dockerfile'|" .action/action.yml
+          grep -qE "^\s*image: 'Dockerfile'$" .action/action.yml
+          echo '/.action/' >> .git/info/exclude
+
       - name: Test Non-existent Source (with fail_on_error)
         id: test_fail
-        uses: ./
+        uses: ./.action
         continue-on-error: true
         with:
           command: 'compress'
@@ -227,7 +247,7 @@ jobs:
 
       - name: Test Non-existent Source (without fail_on_error)
         id: test_no_fail
-        uses: ./
+        uses: ./.action
         with:
           command: 'compress'
           source: './nonexistent'
@@ -271,7 +291,7 @@ jobs:
 
       - name: Test Valid Source with Warning
         id: test_warning
-        uses: ./
+        uses: ./.action
         with:
           command: 'compress'
           source: './test_warning'
@@ -321,6 +341,16 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v7
 
+      - name: Stage the action from this commit
+        # ./ runs the image pinned in action.yml, not this commit's code.
+        run: |
+          set -euo pipefail
+          mkdir .action
+          git archive HEAD | tar -x -C .action
+          sed -i -E "s|^(\s*image:\s*)docker://.*|\1'Dockerfile'|" .action/action.yml
+          grep -qE "^\s*image: 'Dockerfile'$" .action/action.yml
+          echo '/.action/' >> .git/info/exclude
+
       - name: Create Test Files
         run: |
           echo "Test content" > test.txt
@@ -332,7 +362,7 @@ jobs:
 
       - name: Test GitHub Workspace Path (Default)
         id: test_workspace_default
-        uses: ./
+        uses: ./.action
         with:
           command: compress
           source: ${{ github.workspace }}
@@ -343,7 +373,7 @@ jobs:
 
       - name: Test GitHub Workspace Path (No Root)
         id: test_workspace_no_root
-        uses: ./
+        uses: ./.action
         with:
           command: compress
           source: ${{ github.workspace }}
@@ -387,7 +417,7 @@ jobs:
           fi
 
       - name: Test Decompression (Default)
-        uses: ./
+        uses: ./.action
         with:
           command: decompress
           source: ./output/workspace_default.zip
@@ -396,7 +426,7 @@ jobs:
           verbose: 'true'
 
       - name: Test Decompression (No Root)
-        uses: ./
+        uses: ./.action
         with:
           command: decompress
           source: ./output/workspace_no_root.zip
@@ -419,7 +449,8 @@ jobs:
           echo -e "${BOLD}Extracted Contents:${NC}"
           find "./extracted_default" -type f | sort | sed 's/^/  /'
           
-          if [ -f "./extracted_default/workspace/test.txt" ] && [ -f "./extracted_default/workspace/subdir/subdir.txt" ]; then
+          # .action/ (the staged action) is part of the workspace, and dot-dirs are archived by default.
+          if [ -f "./extracted_default/workspace/test.txt" ] && [ -f "./extracted_default/workspace/subdir/subdir.txt" ] && [ -f "./extracted_default/workspace/.action/action.yml" ]; then
             echo -e "${GREEN}✅ SUCCESS: Default extraction verified${NC}"
             echo -e "${BOLD}Content of test.txt:${NC}"
             echo -e "${YELLOW}$(cat ./extracted_default/workspace/test.txt)${NC}"
@@ -434,7 +465,7 @@ jobs:
           echo -e "${BOLD}Extracted Contents:${NC}"
           find "./extracted_no_root" -type f | sort | sed 's/^/  /'
           
-          if [ -f "./extracted_no_root/test.txt" ] && [ -f "./extracted_no_root/subdir/subdir.txt" ]; then
+          if [ -f "./extracted_no_root/test.txt" ] && [ -f "./extracted_no_root/subdir/subdir.txt" ] && [ -f "./extracted_no_root/.action/action.yml" ]; then
             echo -e "${GREEN}✅ SUCCESS: No root extraction verified${NC}"
             echo -e "${BOLD}Content of test.txt:${NC}"
             echo -e "${YELLOW}$(cat ./extracted_no_root/test.txt)${NC}"
@@ -454,6 +485,16 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v7
 
+      - name: Stage the action from this commit
+        # ./ runs the image pinned in action.yml, not this commit's code.
+        run: |
+          set -euo pipefail
+          mkdir .action
+          git archive HEAD | tar -x -C .action
+          sed -i -E "s|^(\s*image:\s*)docker://.*|\1'Dockerfile'|" .action/action.yml
+          grep -qE "^\s*image: 'Dockerfile'$" .action/action.yml
+          echo '/.action/' >> .git/info/exclude
+
       - name: Create Test Files
         run: |
           echo "Test content 1" > test1.txt
@@ -467,7 +508,7 @@ jobs:
 
       - name: Test Direct Workspace Path
         id: test_direct
-        uses: ./
+        uses: ./.action
         with:
           command: compress
           source: ${{ github.workspace }}
@@ -479,7 +520,7 @@ jobs:
 
       - name: Test Workspace Path with Space
         id: test_with_space
-        uses: ./
+        uses: ./.action
         with:
           command: compress
           source: ' ${{ github.workspace }}'
@@ -528,7 +569,7 @@ jobs:
           fi
 
       - name: Test Decompression (Direct)
-        uses: ./
+        uses: ./.action
         with:
           command: decompress
           source: ./output1/direct_workspace.zip
@@ -537,7 +578,7 @@ jobs:
           verbose: 'true'
 
       - name: Test Decompression (Space)
-        uses: ./
+        uses: ./.action
         with:
           command: decompress
           source: ./output2/space_workspace.zip
@@ -568,7 +609,8 @@ jobs:
             dir_name=$(basename "$dir")
             echo -e "\n${BOLD}${BLUE}======== VERIFYING $dir_name ========${NC}"
             
-            if [ -f "$dir/test1.txt" ] && [ -f "$dir/test2.txt" ] && [ -f "$dir/subdir/test3.txt" ]; then
+            # .action/ (the staged action) is part of the workspace, and dot-dirs are archived by default.
+            if [ -f "$dir/test1.txt" ] && [ -f "$dir/test2.txt" ] && [ -f "$dir/subdir/test3.txt" ] && [ -f "$dir/.action/action.yml" ]; then
               echo -e "${GREEN}✅ SUCCESS: Extraction verified for $dir${NC}"
               echo -e "${BOLD}Content of test files:${NC}"
               echo -e "${YELLOW}test1.txt:${NC} ${YELLOW}$(cat "$dir/test1.txt")${NC}"
@@ -594,6 +636,16 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v7
 
+      - name: Stage the action from this commit
+        # ./ runs the image pinned in action.yml, not this commit's code.
+        run: |
+          set -euo pipefail
+          mkdir .action
+          git archive HEAD | tar -x -C .action
+          sed -i -E "s|^(\s*image:\s*)docker://.*|\1'Dockerfile'|" .action/action.yml
+          grep -qE "^\s*image: 'Dockerfile'$" .action/action.yml
+          echo '/.action/' >> .git/info/exclude
+
       - name: Create Test Structure
         run: |
           mkdir -p test_exclude/include_folder test_exclude/exclude_folder
@@ -613,7 +665,7 @@ jobs:
 
       - name: Test Single File Exclusion
         id: exclude_single_file
-        uses: ./
+        uses: ./.action
         with:
           command: 'compress'
           source: './test_exclude'
@@ -625,7 +677,7 @@ jobs:
 
       - name: Test Directory Exclusion
         id: exclude_directory
-        uses: ./
+        uses: ./.action
         with:
           command: 'compress'
           source: './test_exclude'
@@ -637,7 +689,7 @@ jobs:
 
       - name: Test Multiple Exclusions
         id: exclude_multiple
-        uses: ./
+        uses: ./.action
         with:
           command: 'compress'
           source: './test_exclude'
@@ -649,7 +701,7 @@ jobs:
 
       - name: Test Wildcard Pattern Exclusion
         id: exclude_pattern
-        uses: ./
+        uses: ./.action
         with:
           command: 'compress'
           source: './test_exclude'
@@ -661,7 +713,7 @@ jobs:
 
       - name: Test TAR Format with Exclusion
         id: exclude_tar
-        uses: ./
+        uses: ./.action
         with:
           command: 'compress'
           source: './test_exclude'
@@ -678,6 +730,8 @@ jobs:
           BLUE='\033[0;34m'
           BOLD='\033[1m'
           NC='\033[0m'
+          # A not-found check alone passes on an empty archive, so each case also requires a kept file.
+          require() { [ -f "$1" ] || { echo -e "${RED}❌ FAILED: $1 is missing from the archive${NC}"; exit 1; }; }
           
           echo -e "\n${BOLD}${BLUE}======== EXCLUSION FUNCTIONALITY TEST ========${NC}"
           echo -e "${BOLD}Preparing verification directories...${NC}"
@@ -690,6 +744,8 @@ jobs:
           
           echo -e "\n${BOLD}Extracted Contents:${NC}"
           find ./verify/single_file -type f | sort | sed 's/^/  /'
+          require ./verify/single_file/test_exclude/include_file.txt
+          require ./verify/single_file/test_exclude/exclude_folder/exclude.txt
           
           if grep -q "exclude_file.txt" <(find ./verify/single_file -type f); then
             echo -e "${RED}❌ FAILED: exclude_file.txt was found when it should be excluded${NC}"
@@ -705,6 +761,8 @@ jobs:
           
           echo -e "\n${BOLD}Extracted Contents:${NC}"
           find ./verify/directory -type f | sort | sed 's/^/  /'
+          require ./verify/directory/test_exclude/include_folder/include.txt
+          require ./verify/directory/test_exclude/exclude_file.txt
           
           if grep -q "exclude_folder" <(find ./verify/directory -type d); then
             echo -e "${RED}❌ FAILED: exclude_folder was found when it should be excluded${NC}"
@@ -720,6 +778,8 @@ jobs:
           
           echo -e "\n${BOLD}Extracted Contents:${NC}"
           find ./verify/multiple -type f | sort | sed 's/^/  /'
+          require ./verify/multiple/test_exclude/include_file.txt
+          require ./verify/multiple/test_exclude/mixed_folder/file1.txt
           
           EXCLUSION_FAILED=false
           if grep -q "exclude_file.txt" <(find ./verify/multiple -type f); then
@@ -732,7 +792,7 @@ jobs:
             EXCLUSION_FAILED=true
           fi
           
-          if grep -q ".log" <(find ./verify/multiple/mixed_folder -type f 2>/dev/null || echo ""); then
+          if grep -q "\.log$" <(find ./verify/multiple -type f); then
             echo -e "${RED}❌ FAILED: .log files were found in mixed_folder${NC}"
             EXCLUSION_FAILED=true
           fi
@@ -750,8 +810,9 @@ jobs:
           
           echo -e "\n${BOLD}Extracted Contents:${NC}"
           find ./verify/pattern -type f | sort | sed 's/^/  /'
+          require ./verify/pattern/test_exclude/mixed_folder/file1.txt
           
-          if grep -q ".log" <(find ./verify/pattern -type f); then
+          if grep -q "\.log$" <(find ./verify/pattern -type f); then
             echo -e "${RED}❌ FAILED: .log files were found when they should be excluded${NC}"
             exit 1
           else
@@ -766,6 +827,8 @@ jobs:
           
           echo -e "\n${BOLD}Extracted Contents:${NC}"
           find ./verify/tar -type f | sort | sed 's/^/  /'
+          require ./verify/tar/test_exclude/include_file.txt
+          require ./verify/tar/test_exclude/mixed_folder/file2.log
           
           TAR_EXCLUSION_FAILED=false
           if grep -q "exclude_file.txt" <(find ./verify/tar -type f); then
@@ -793,6 +856,16 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v7
 
+      - name: Stage the action from this commit
+        # ./ runs the image pinned in action.yml, not this commit's code.
+        run: |
+          set -euo pipefail
+          mkdir .action
+          git archive HEAD | tar -x -C .action
+          sed -i -E "s|^(\s*image:\s*)docker://.*|\1'Dockerfile'|" .action/action.yml
+          grep -qE "^\s*image: 'Dockerfile'$" .action/action.yml
+          echo '/.action/' >> .git/info/exclude
+
       - name: Create Test Files for Glob Patterns
         run: |
           mkdir -p test_glob/docs test_glob/images test_glob/data
@@ -816,7 +889,7 @@ jobs:
 
       - name: Test Glob Pattern - All .doc Files
         id: glob_doc_files
-        uses: ./
+        uses: ./.action
         with:
           command: 'compress'
           source: 'test_glob/**/*.doc'
@@ -827,7 +900,7 @@ jobs:
 
       - name: Test Glob Pattern - Single Directory Wildcard
         id: glob_single_dir
-        uses: ./
+        uses: ./.action
         with:
           command: 'compress'
           source: 'test_glob/docs/*.doc'
@@ -838,7 +911,7 @@ jobs:
 
       - name: Test Glob Pattern - All .txt Files
         id: glob_txt_files
-        uses: ./
+        uses: ./.action
         with:
           command: 'compress'
           source: 'test_glob/**/*.txt'
@@ -849,7 +922,7 @@ jobs:
 
       - name: Test Glob Pattern - All .md Files
         id: glob_md_files
-        uses: ./
+        uses: ./.action
         with:
           command: 'compress'
           source: 'test_glob/**/*.md'
@@ -860,7 +933,7 @@ jobs:
 
       - name: Test Glob Pattern - Specific Nested Path
         id: glob_nested_path
-        uses: ./
+        uses: ./.action
         with:
           command: 'compress'
           source: 'test_glob/nested/**/*.doc'
@@ -1007,7 +1080,7 @@ jobs:
 
       - name: Test Glob Pattern - No Match Scenario
         id: glob_no_match
-        uses: ./
+        uses: ./.action
         continue-on-error: true
         with:
           command: 'compress'
@@ -1041,7 +1114,7 @@ jobs:
 
       - name: Test Glob Pattern - Strip Prefix
         id: glob_strip_prefix
-        uses: ./
+        uses: ./.action
         with:
           command: 'compress'
           source: 'test_glob/**/*.doc'
@@ -1105,7 +1178,7 @@ jobs:
 
       - name: Test Glob Pattern - Preserve Structure (True)
         id: glob_preserve_true
-        uses: ./
+        uses: ./.action
         with:
           command: 'compress'
           source: 'test_glob/**/*.doc'
@@ -1117,7 +1190,7 @@ jobs:
 
       - name: Test Glob Pattern - Flatten Structure (False/Default)
         id: glob_preserve_false
-        uses: ./
+        uses: ./.action
         with:
           command: 'compress'
           source: 'test_glob/**/*.doc'
@@ -1239,7 +1312,7 @@ jobs:
 
       - name: Test Conflict - Preserved Structure
         id: conflict_preserve
-        uses: ./
+        uses: ./.action
         with:
           command: 'compress'
           source: 'conflict_test/**/*.txt'
@@ -1251,7 +1324,7 @@ jobs:
 
       - name: Test Conflict - Flattened Structure
         id: conflict_flatten
-        uses: ./
+        uses: ./.action
         with:
           command: 'compress'
           source: 'conflict_test/**/*.txt'
@@ -1374,6 +1447,16 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v7
 
+      - name: Stage the action from this commit
+        # ./ runs the image pinned in action.yml, not this commit's code.
+        run: |
+          set -euo pipefail
+          mkdir .action
+          git archive HEAD | tar -x -C .action
+          sed -i -E "s|^(\s*image:\s*)docker://.*|\1'Dockerfile'|" .action/action.yml
+          grep -qE "^\s*image: 'Dockerfile'$" .action/action.yml
+          echo '/.action/' >> .git/info/exclude
+
       - name: Create Test Structure with Symlinks
         run: |
           mkdir -p real_data/subdir
@@ -1394,7 +1477,7 @@ jobs:
 
       - name: Test Glob Pattern with Symlink Directory
         id: test_symlink_glob
-        uses: ./
+        uses: ./.action
         with:
           command: 'compress'
           source: 'symlink_dir/**/*.txt'
@@ -1442,7 +1525,7 @@ jobs:
 
       - name: Test Direct Symlink File Compression
         id: test_symlink_file
-        uses: ./
+        uses: ./.action
         with:
           command: 'compress'
           source: 'symlink_file.txt'
@@ -1493,7 +1576,7 @@ jobs:
 
       - name: Test Symlink Directory Compression
         id: test_symlink_directory
-        uses: ./
+        uses: ./.action
         with:
           command: 'compress'
           source: 'symlink_dir'
@@ -1555,7 +1638,7 @@ jobs:
 
       - name: Test Broken Symlink Handling
         id: test_broken_symlink
-        uses: ./
+        uses: ./.action
         continue-on-error: true
         with:
           command: 'compress'
@@ -1609,6 +1692,16 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v7
 
+      - name: Stage the action from this commit
+        # ./ runs the image pinned in action.yml, not this commit's code.
+        run: |
+          set -euo pipefail
+          mkdir .action
+          git archive HEAD | tar -x -C .action
+          sed -i -E "s|^(\s*image:\s*)docker://.*|\1'Dockerfile'|" .action/action.yml
+          grep -qE "^\s*image: 'Dockerfile'$" .action/action.yml
+          echo '/.action/' >> .git/info/exclude
+
       - name: Create Test Files
         run: |
           mkdir -p testdir/subdir
@@ -1617,7 +1710,7 @@ jobs:
 
       - name: Compress with Password
         id: compress
-        uses: ./
+        uses: ./.action
         with:
           command: 'compress'
           source: './testdir'
@@ -1649,7 +1742,7 @@ jobs:
           fi
 
       - name: Decompress with Correct Password
-        uses: ./
+        uses: ./.action
         with:
           command: 'decompress'
           source: './output/encrypted.zip'
@@ -1683,7 +1776,7 @@ jobs:
       - name: Decompress with Wrong Password (should fail)
         id: wrong_password
         continue-on-error: true
-        uses: ./
+        uses: ./.action
         with:
           command: 'decompress'
           source: './output/encrypted.zip'
@@ -1716,9 +1809,7 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v7
 
-      # `uses: ./` resolves action.yml, which pins a published image — it does not
-      # exercise this branch. Building the Dockerfile here is what keeps the build
-      # path honest and what tests the code in the pull request.
+      # A direct docker run can assert what a `uses:` step hides: the error text, the log and the raw output file.
       - name: Build Image From Dockerfile
         run: docker build -t compress-decompress:ci .
 
