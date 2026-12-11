@@ -1864,13 +1864,19 @@ jobs:
             checksum=$(grep '^checksum=' "work/out-$fmt.txt" | cut -d= -f2)
 
             # Decompress the archive back, gated on the checksum just produced.
+            : > "work/out-un-$fmt.txt"
             run_action \
+              -e GITHUB_OUTPUT="/github/workspace/out-un-$fmt.txt" \
               -e COMMAND=decompress -e SOURCE="./archives/data-$fmt.$fmt" \
               -e FORMAT="$fmt" -e DEST="./unpacked-$fmt" \
               -e VERIFY_CHECKSUM="$checksum"
 
             [ -f "work/unpacked-$fmt/data/a.txt" ] \
               || { echo "❌ round-trip lost a.txt"; find "work/unpacked-$fmt"; exit 1; }
+            # Must match the compress side: a metadata member (macOS `._*`) or a
+            # directory entry counted as a file would inflate it.
+            [ "$(grep '^file_count=' "work/out-un-$fmt.txt" | cut -d= -f2)" = "2" ] \
+              || { echo "❌ decompress file_count differs from compress"; cat "work/out-un-$fmt.txt"; exit 1; }
             echo "✅ $fmt round-tripped"
             echo "::endgroup::"
           done
