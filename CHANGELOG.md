@@ -2,6 +2,35 @@
 
 All notable changes to this project will be documented in this file.
 
+## [v1.16.0](https://github.com/somaz94/compress-decompress/compare/v1.15.3...v1.16.0) (2026-12-11)
+
+### Features
+
+- link back to the action from the job summary ([fef6bbf](https://github.com/somaz94/compress-decompress/commit/fef6bbf20776dc345e324ee9ca7dd3dfd8e69ade))
+
+### Documentation
+
+- add a quick start and drop the dead Discussions link ([cbda284](https://github.com/somaz94/compress-decompress/commit/cbda284c373b94b9b9c1e98415c60e91a8d3b298))
+
+### Builds
+
+- **deps:** bump python (#59) ([#59](https://github.com/somaz94/compress-decompress/pull/59)) ([4060e94](https://github.com/somaz94/compress-decompress/commit/4060e943dc49f5c6317a55b33f0e46f7c50609ba))
+
+### Continuous Integration
+
+- assert the decompress file_count matches the compress side ([3a24017](https://github.com/somaz94/compress-decompress/commit/3a24017d6d5dae992781c2cab706113d5da529f8))
+- run the integration tests on this commit's code instead of the pinned image ([2112118](https://github.com/somaz94/compress-decompress/commit/211211812d1d86ff4aa931826baec16faf571730))
+
+### Chores
+
+- bump the action image to v1.16.0 ([fda48a4](https://github.com/somaz94/compress-decompress/commit/fda48a483c3a8ec51d417c1e0c3bacf0dd247cf3))
+
+### Contributors
+
+- somaz
+
+<br/>
+
 ## [v1.15.3](https://github.com/somaz94/compress-decompress/compare/v1.15.2...v1.15.3) (2026-11-09)
 
 ### Bug Fixes
